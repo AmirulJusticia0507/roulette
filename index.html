@@ -2,8 +2,33 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Royale European Roulette</title>
+  <!-- PWA: fixed-width landscape viewport — locks layout to 1380px on all devices -->
+  <meta name="viewport" content="width=1380, initial-scale=1.0, minimum-scale=1.0">
+
+  <title>Royale Roulette</title>
+  <meta name="description" content="European single-zero roulette — canvas wheel, Web Audio FX, full betting board. Installable PWA.">
+  <meta name="theme-color" content="#d4af37">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Royale Roulette">
+
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="manifest.json">
+
+  <!-- Apple Touch Icons -->
+  <link rel="apple-touch-icon" sizes="152x152" href="icons/icon-152.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="icons/icon-192.png">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" sizes="96x96" href="icons/icon-96.png">
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="Royale Roulette">
+  <meta property="og:description" content="European single-zero roulette PWA — canvas wheel, Web Audio FX.">
+  <meta property="og:image" content="icons/icon-512.png">
+  <meta property="og:type" content="website">
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -199,5 +224,16 @@
   <script src="js/sound.js" defer></script>
   <script src="js/wheel.js" defer></script>
   <script src="js/app.js" defer></script>
+
+  <!-- Register Service Worker -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js', { scope: '/' })
+          .then(() => console.log('[PWA] Service Worker registered'))
+          .catch((e) => console.warn('[PWA] SW registration failed:', e));
+      });
+    }
+  </script>
 </body>
 </html>

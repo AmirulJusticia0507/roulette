@@ -34,7 +34,10 @@ body {
     radial-gradient(circle at 85% 80%, rgba(212, 175, 55, 0.1), transparent 40%),
     var(--bg-obsidian);
   color: var(--text-main);
+  /* PWA fixed-width: layout is always 1380px wide, never wraps */
+  min-width: 1380px;
   min-height: 100vh;
+  overflow-x: auto;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
@@ -809,51 +812,5 @@ body {
   background: var(--red-hover);
 }
 
-/* Responsive */
-@media (max-width: 1080px) {
-  .arena {
-    grid-template-columns: 1fr;
-  }
-  .wheel-container {
-    max-width: 340px;
-  }
-}
-
-@media (max-width: 720px) {
-  .app-shell {
-    padding: 12px;
-  }
-  .roulette-table {
-    grid-template-columns: 1fr;
-  }
-  .cell-zero,
-  .numbers-grid,
-  .columns-grid,
-  .dozens-grid,
-  .even-grid {
-    grid-column: 1;
-    grid-row: auto;
-  }
-  .numbers-grid {
-    grid-template-columns: repeat(6, 1fr);
-    grid-template-rows: auto;
-  }
-  .columns-grid {
-    grid-template-columns: repeat(3, 1fr);
-    grid-template-rows: auto;
-  }
-  .even-grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-  .controls-bar {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .primary-actions {
-    justify-content: stretch;
-  }
-  .btn-spin,
-  .btn-auto {
-    flex: 1;
-  }
-}
+/* Responsive — disabled for PWA fixed-width mode */
+/* Layout is locked to 1380px minimum; viewport meta enforces this on all devices. */
