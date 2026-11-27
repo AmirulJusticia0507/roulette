@@ -1,342 +1,203 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
   <meta charset="UTF-8">
-  <title>🎰 American Roulette Game</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css">
-  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
-  <style>
-    body { background-color: #222; color: #fff; }
-    #roulette-wheel {
-        width: 400px; height: 400px; border-radius: 50%;
-        border: 10px solid #fff; margin: 20px auto; position: relative;
-        background-image: url('wheelroulette.png');  /* <- Ganti dengan file gambar asli */
-        background-size: cover; background-position: center;
-        overflow: hidden;
-      }
-      
-    #ball {
-      width: 20px; height: 20px; background: white; border-radius: 50%;
-      position: absolute; top: 190px; left: 190px; z-index: 99;
-    }
-    #arrow {
-        position: absolute; top: -40px; left: 190px;
-        width: 0; height: 0;
-        border-left: 15px solid transparent;
-        border-right: 15px solid transparent;
-        border-bottom: 40px solid yellow;
-        z-index: 100;
-      }
-      
-
-    #betting-board {
-      background-color: green;
-      padding: 15px;
-      border-radius: 10px;
-      width: 900px;
-      margin: 20px auto;
-      display: grid;
-      grid-template-columns: repeat(12, 1fr);
-      gap: 2px;
-    }
-    .bet-cell {
-      background-color: #ccc; color: #000; text-align: center;
-      padding: 10px; cursor: pointer; border: 1px solid #000;
-    }
-    .bet-cell.active { background-color: gold; }
-
-    #log-table { max-height: 300px; overflow-y: auto; }
-    input { width: 150px; }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Royale European Roulette</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
 </head>
-<body class="text-center">
+<body>
+  <div class="app-shell">
+    <!-- Top Navigation / HUD -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-emblem" aria-hidden="true"></div>
+        <div>
+          <h1 class="brand-title">ROYALE ROULETTE</h1>
+          <span class="brand-subtitle">European Single-Zero • 35:1 Straight</span>
+        </div>
+      </div>
 
-  <h1 class="mt-4">💰 American Roulette with Balance & Log</h1>
+      <div class="hud-stats">
+        <div class="stat-pill balance-pill">
+          <span class="stat-label">SALDO</span>
+          <span class="stat-value mono" id="balance">$100,000</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">TOTAL TARUHAN</span>
+          <span class="stat-value mono text-gold" id="total-bet">$0</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">MENANG TERAKHIR</span>
+          <span class="stat-value mono" id="last-win">$0</span>
+        </div>
+      </div>
 
-  <div id="roulette-wheel">
-    <div id="ball"></div>
-    <div id="arrow"></div>
-  </div>
+      <div class="hud-actions">
+        <button id="sound-toggle-btn" class="icon-btn" title="Toggle Sound" aria-label="Toggle Sound">
+          <span id="sound-icon">🔊</span>
+        </button>
+        <button id="reset-game-btn" class="btn-ghost btn-danger-ghost" title="Reset Game">
+          Reset Game
+        </button>
+      </div>
+    </header>
 
-  <div class="mt-3">
-    <button id="spin-btn" class="btn btn-danger">SPIN!</button>
-    <button id="reset-game-btn" class="btn btn-outline-danger">RESET GAME</button>
-    <button id="select-all-btn" class="btn btn-warning">PILIH SEMUA</button>
-    <button id="clear-all-btn" class="btn btn-secondary">CLEAR ALL</button>
-    <button id="auto-spin-btn" class="btn btn-primary">AUTO SPIN</button>
-    <button id="save-balance-btn" class="btn btn-success">SAVE BALANCE</button>
-    <button id="load-balance-btn" class="btn btn-info">LOAD BALANCE</button>
-    <button id="auto-bet-btn" class="btn btn-dark">AUTO BET RANDOM</button>
-  </div>
+    <!-- Recent Numbers Ticker -->
+    <section class="history-strip" aria-label="Nomor Keluar Terbaru">
+      <span class="strip-label">TERAKHIR</span>
+      <div class="recent-numbers" id="recent-numbers">
+        <span class="empty-hint">Belum ada putaran</span>
+      </div>
+      <div class="quick-stats" id="quick-stats">
+        <span class="qstat"><i class="dot dot-red"></i> <b id="stat-red">0%</b></span>
+        <span class="qstat"><i class="dot dot-black"></i> <b id="stat-black">0%</b></span>
+        <span class="qstat"><i class="dot dot-green"></i> <b id="stat-zero">0%</b></span>
+      </div>
+    </section>
 
-  <h3 class="mt-4">Saldo: <span id="balance">$1,000,000,000</span></h3>
-  <h3>Hasil Spin: <span id="result">-</span></h3>
-  <h3>Status: <span id="status">-</span></h3>
+    <!-- Main Casino Arena -->
+    <main class="arena">
+      <!-- Left: Wheel Stage -->
+      <section class="wheel-stage">
+        <div class="wheel-container">
+          <canvas id="wheel-canvas" width="440" height="440"></canvas>
+          <div class="result-overlay" id="result-overlay" aria-live="polite">
+            <div class="result-badge" id="result-badge">
+              <span class="result-num" id="result-num">-</span>
+              <span class="result-meta" id="result-meta">SIAP</span>
+            </div>
+          </div>
+        </div>
 
-  <h3 class="mt-4">🎯 Betting Board (Click number to bet)</h3>
-  <div id="betting-board"></div>
+        <div class="spin-status-bar" id="spin-status">
+          Pilih chip dan klik papan taruhan untuk memulai.
+        </div>
+      </section>
 
-  <h3>Total Taruhan: <span id="total-bet">$0</span></h3>
+      <!-- Right: Betting Felt & Controls -->
+      <section class="betting-stage">
+        <!-- Roulette Felt Table -->
+        <div class="felt-wrapper">
+          <div class="roulette-table" id="roulette-table">
+            <!-- Zero Cell -->
+            <button type="button" class="cell cell-zero" data-bet-type="straight" data-bet-value="0">
+              <span>0</span>
+            </button>
 
-  <h3 class="mt-4">📜 Riwayat Permainan</h3>
-  <div id="log-table" class="container">
-    <table class="table table-dark table-bordered">
-      <thead>
-        <tr>
-          <th>#</th>
-          <th>Bet</th>
-          <th>Hasil</th>
-          <th>Status</th>
-          <th>Saldo Akhir</th>
-        </tr>
-      </thead>
-      <tbody id="log-body"></tbody>
-    </table>
-  </div>
+            <!-- Main 1-36 Grid (3 rows x 12 cols) -->
+            <div class="numbers-grid" id="numbers-grid"></div>
 
-  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-  <script>
-    const numbers = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10,
-      5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
-    
-    let balance = 1000000000;
-    let spinCount = 0;
-    let bets = []; // Array of objects: {number: x, amount: y}
-    let autoSpinInterval = null;
-    
-    $(document).ready(function() {
-      // Generate betting board
-      for (let i = 0; i <= 36; i++) {
-        $('#betting-board').append(`<div class='bet-cell' data-bet='${i}'>${i}</div>`);
-      }
-    
-      // Click number untuk masukin taruhan
-      // Klik untuk pasang taruhan ke nomor individual
-        $('.bet-cell').click(function() {
-            let number = parseInt($(this).attr('data-bet'));
-            Swal.fire({
-                title: `Masukkan taruhan untuk angka ${number}:`,
-                input: 'number',
-                inputPlaceholder: 'Masukkan jumlah...',
-                showCancelButton: true,
-                confirmButtonText: 'Pasang',
-                cancelButtonText: 'Batal'
-            }).then((result) => {
-                if (result.isConfirmed && result.value > 0) {
-                    let amount = parseInt(result.value);
-                    let existingBet = bets.find(b => b.number === number);
-                    if (existingBet) {
-                        existingBet.amount += amount;
-                    } else {
-                        bets.push({ number: number, amount: amount });
-                        $(this).addClass('active');
-                    }
-                    updateTotalBet();
-                }
-            });
-        });
+            <!-- Column 2:1 Bets -->
+            <div class="columns-grid">
+              <button type="button" class="cell cell-outside" data-bet-type="column" data-bet-value="3">2:1</button>
+              <button type="button" class="cell cell-outside" data-bet-type="column" data-bet-value="2">2:1</button>
+              <button type="button" class="cell cell-outside" data-bet-type="column" data-bet-value="1">2:1</button>
+            </div>
 
-        // Tombol PILIH SEMUA
-        $('#select-all-btn').click(function() {
-            Swal.fire({
-                title: 'Masukkan taruhan untuk SEMUA angka:',
-                input: 'number',
-                inputPlaceholder: 'Masukkan jumlah...',
-                showCancelButton: true,
-                confirmButtonText: 'Pasang Semua',
-                cancelButtonText: 'Batal'
-            }).then((result) => {
-                if (result.isConfirmed && result.value > 0) {
-                    let amount = parseInt(result.value);
-                    bets = []; // reset dulu
-                    $('.bet-cell').each(function() {
-                        let number = parseInt($(this).attr('data-bet'));
-                        bets.push({ number: number, amount: amount });
-                        $(this).addClass('active');
-                    });
-                    updateTotalBet();
-                }
-            });
-        });
+            <!-- Dozens Row -->
+            <div class="dozens-grid">
+              <button type="button" class="cell cell-outside" data-bet-type="dozen" data-bet-value="1">1st 12</button>
+              <button type="button" class="cell cell-outside" data-bet-type="dozen" data-bet-value="2">2nd 12</button>
+              <button type="button" class="cell cell-outside" data-bet-type="dozen" data-bet-value="3">3rd 12</button>
+            </div>
 
-        // CLEAR ALL Button
-        $('#clear-all-btn').click(function() {
-            bets = [];
-            $('.bet-cell').removeClass('active');
-            updateTotalBet();
-            $('#status').html('-');
-            Swal.fire('Taruhan dibersihkan!');
-        });
-    
-        function updateTotalBet() {
-            let total = bets.reduce((sum, bet) => sum + bet.amount, 0);
-            $('#total-bet').text(`$${total.toLocaleString()}`);
-        }
+            <!-- Even-Money Outside Bets -->
+            <div class="even-grid">
+              <button type="button" class="cell cell-outside" data-bet-type="low" data-bet-value="low">1–18</button>
+              <button type="button" class="cell cell-outside" data-bet-type="even" data-bet-value="even">GENAP</button>
+              <button type="button" class="cell cell-outside cell-red-bet" data-bet-type="red" data-bet-value="red">
+                <span class="diamond diamond-red"></span> MERAH
+              </button>
+              <button type="button" class="cell cell-outside cell-black-bet" data-bet-type="black" data-bet-value="black">
+                <span class="diamond diamond-black"></span> HITAM
+              </button>
+              <button type="button" class="cell cell-outside" data-bet-type="odd" data-bet-value="odd">GANJIL</button>
+              <button type="button" class="cell cell-outside" data-bet-type="high" data-bet-value="high">19–36</button>
+            </div>
+          </div>
+          <p class="table-hint">Tip: Klik kiri untuk pasang chip • Klik kanan pada kotak untuk hapus taruhan</p>
+        </div>
 
-        // CLEAR ALL Bets
-        $('#clear-bet-btn').click(function() {
-            bets = [];
-            $('.bet-cell').removeClass('active');
-            updateTotalBet();
-            $('#status').html('-');
-        });
-        
-        // AUTO SPIN Logic
-        $('#auto-spin-btn').click(function() {
-            if (autoSpinInterval) {
-            clearInterval(autoSpinInterval);
-            autoSpinInterval = null;
-            $(this).text('AUTO SPIN');
-            } else {
-            autoSpinInterval = setInterval(() => {
-                $('#spin-btn').trigger('click');
-            }, 7000); // Auto spin every 7 seconds
-            $(this).text('STOP AUTO');
-            }
-        });
+        <!-- Chip Rack -->
+        <div class="chip-rack" id="chip-rack" role="radiogroup" aria-label="Pilih Nilai Chip">
+          <button type="button" class="chip chip-5 active" data-value="5">$5</button>
+          <button type="button" class="chip chip-25" data-value="25">$25</button>
+          <button type="button" class="chip chip-100" data-value="100">$100</button>
+          <button type="button" class="chip chip-500" data-value="500">$500</button>
+          <button type="button" class="chip chip-1k" data-value="1000">$1K</button>
+          <button type="button" class="chip chip-5k" data-value="5000">$5K</button>
+          <button type="button" class="chip chip-25k" data-value="25000">$25K</button>
+        </div>
 
-        // SAVE BALANCE to localStorage
-        $('#save-balance-btn').click(function() {
-            localStorage.setItem('roulette_balance', balance);
-            Swal.fire('Success', 'Balance berhasil disimpan!', 'success');
-        });
-        
-        // LOAD BALANCE from localStorage
-        $('#load-balance-btn').click(function() {
-            let saved = localStorage.getItem('roulette_balance');
-            if (saved) {
-            balance = parseInt(saved);
-            $('#balance').text(`$${balance.toLocaleString()}`);
-            Swal.fire('Success', 'Balance berhasil di-load!', 'success');
-            } else {
-            Swal.fire('Error', 'Tidak ada balance tersimpan!', 'error');
-            }
-        });
+        <!-- Action Controls -->
+        <div class="controls-bar">
+          <div class="secondary-actions">
+            <button type="button" id="undo-btn" class="btn-ctrl" title="Batalkan taruhan terakhir">↩ Undo</button>
+            <button type="button" id="clear-btn" class="btn-ctrl" title="Hapus semua taruhan">✕ Clear</button>
+            <button type="button" id="rebet-btn" class="btn-ctrl" title="Ulangi taruhan sebelumnya">↻ Rebet</button>
+            <button type="button" id="double-btn" class="btn-ctrl" title="Gandakan taruhan saat ini">2× Double</button>
+            <button type="button" id="auto-bet-btn" class="btn-ctrl" title="Pasang taruhan acak">🎲 Random</button>
+            <button type="button" id="select-all-btn" class="btn-ctrl" title="Pasang di semua 37 angka">▦ All 0–36</button>
+          </div>
 
-        // RESET GAME BUTTON
-        $('#reset-game-btn').click(function() {
-            Swal.fire({
-                title: 'Yakin mau RESET GAME?',
-                text: "Semua data akan dikembalikan ke awal!",
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonText: 'Ya, Reset!',
-                cancelButtonText: 'Batal'
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    balance = 1000000000;
-                    bets = [];
-                    spinCount = 0;
-                    autoSpinInterval && clearInterval(autoSpinInterval);
-                    autoSpinInterval = null;
+          <div class="primary-actions">
+            <button type="button" id="auto-spin-btn" class="btn-auto">AUTO SPIN</button>
+            <button type="button" id="spin-btn" class="btn-spin">
+              <span>SPIN</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
 
-                    $('#balance').text(`$${balance.toLocaleString()}`);
-                    $('#total-bet').text(`$0`);
-                    $('#result').text('-');
-                    $('#status').text('-');
-                    $('.bet-cell').removeClass('active');
-                    $('#log-body').empty();
-                    $('#auto-spin-btn').text('AUTO SPIN');
-
-                    Swal.fire('Reset Berhasil!', 'Game sudah kembali ke awal.', 'success');
-                }
-            });
-        });
-
-
-        // AUTO BET RANDOM
-        $('#auto-bet-btn').click(function() {
-                bets = []; // reset dulu
-                $('.bet-cell').removeClass('active');
-                
-                let randomBetCount = Math.floor(Math.random() * 6) + 5; // random 5-10 angka
-                let numbersArray = Array.from({ length: 37 }, (_, i) => i);
-                numbersArray = numbersArray.sort(() => 0.5 - Math.random()); // shuffle
-                
-                let selected = numbersArray.slice(0, randomBetCount);
-                
-                Swal.fire({
-                    title: 'Masukkan jumlah taruhan untuk Auto Bet Random:',
-                    input: 'number',
-                    inputPlaceholder: 'Masukkan jumlah...',
-                    showCancelButton: true,
-                    confirmButtonText: 'Pasang',
-                    cancelButtonText: 'Batal'
-                }).then((result) => {
-                    if (result.isConfirmed && result.value > 0) {
-                        let amount = parseInt(result.value);
-                        selected.forEach(num => {
-                            bets.push({ number: num, amount: amount });
-                            $(`.bet-cell[data-bet="${num}"]`).addClass('active');
-                        });
-                        updateTotalBet();
-                        Swal.fire('Auto Bet Random!', `Taruhan random di angka: ${selected.join(', ')}`, 'info');
-                    }
-                });
-            });
-    
-    
-        $('#spin-btn').click(function() {
-        if (bets.length === 0) {
-            alert('Silakan pilih angka dan masukkan taruhan!');
-            return;
-        }
-    
-        let totalBetAmount = bets.reduce((sum, bet) => sum + bet.amount, 0);
-        if (balance < totalBetAmount) {
-            alert('Saldo tidak cukup untuk semua taruhan!');
-            return;
-        }
-    
-        let spins = Math.floor(Math.random() * 5) + 5;
-        let landingIndex = Math.floor(Math.random() * numbers.length);
-        let resultNumber = numbers[landingIndex];
-        let deg = (360 / numbers.length) * landingIndex + (spins * 360);
-    
-        $('#roulette-wheel').css({
-          'transition': 'transform 5s ease-out',
-          'transform': 'rotate(' + deg + 'deg)'
-        });
-    
-        setTimeout(function() {
-          $('#result').text(resultNumber);
-          let winAmount = 0;
-          let statusLog = '';
-    
-          bets.forEach(bet => {
-            if (bet.number === resultNumber) {
-              let win = bet.amount * 35;
-              winAmount += win;
-              statusLog += `<div><span class='text-success'>MENANG ${bet.number} (+$${win.toLocaleString()})</span></div>`;
-            } else {
-              statusLog += `<div><span class='text-danger'>KALAH ${bet.number} (-$${bet.amount.toLocaleString()})</span></div>`;
-            }
-          });
-    
-          balance = balance - totalBetAmount + winAmount;
-    
-          $('#balance').text(`$${balance.toLocaleString()}`);
-          $('#status').html(statusLog);
-    
-          spinCount++;
-          $('#log-body').prepend(`
+    <!-- Game History Log -->
+    <section class="log-section">
+      <div class="log-header">
+        <h2>📜 Riwayat Permainan</h2>
+        <span class="log-count mono" id="spin-count-label">0 Putaran</span>
+      </div>
+      <div class="table-scroll">
+        <table class="log-table">
+          <thead>
             <tr>
-              <td>${spinCount}</td>
-              <td>${bets.map(b => `${b.number} ($${b.amount})`).join(', ')}</td>
-              <td>${resultNumber}</td>
-              <td>${statusLog}</td>
-              <td>$${balance.toLocaleString()}</td>
+              <th>#</th>
+              <th>Taruhan</th>
+              <th>Hasil</th>
+              <th>Payout / Status</th>
+              <th>Saldo Akhir</th>
             </tr>
-          `);
-    
-          // Reset bet
-          $('.bet-cell').removeClass('active');
-          bets = [];
-          updateTotalBet();
-        }, 5000);
-      });
-    });
-    </script>
+          </thead>
+          <tbody id="log-body">
+            <tr class="empty-row">
+              <td colspan="5">Belum ada riwayat putaran.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Custom Confirm Modal -->
+  <div id="confirm-modal" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <h3 id="modal-title">Reset Game?</h3>
+      <p id="modal-desc">Saldo akan dikembalikan ke $100,000 dan semua riwayat permainan akan dihapus.</p>
+      <div class="modal-actions">
+        <button type="button" id="modal-cancel" class="btn-ghost">Batal</button>
+        <button type="button" id="modal-confirm" class="btn-danger-solid">Ya, Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/sound.js" defer></script>
+  <script src="js/wheel.js" defer></script>
+  <script src="js/app.js" defer></script>
 </body>
 </html>
